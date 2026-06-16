@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>フーリエ変換ってなに？ — やさしい入門</title>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<style>
+:root {
+  --bg: #fdfcf8;
+  --text: #1a1a1a;
+  --muted: #6b6b6b;
+  --accent: #2c5d8f;
+  --accent-light: #e8f0fa;
+  --highlight: #b45309;
+  --highlight-light: #fef3c7;
+  --column-bg: #f7f4ec;
+  --column-border: #c9bfa6;
+  --column-accent: #7c5e1f;
+  --border: #e5e5e5;
+  --code-bg: #f5f5f5;
+  --wave-1: #2c5d8f;
+  --wave-2: #b45309;
+  --wave-3: #166534;
+  --wave-sum: #1a1a1a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.85;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 6rem;
+  font-size: 16px;
+}
+
+header {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+header h1 {
+  font-size: 2.2rem;
+  margin: 0 0 0.4rem;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+header .subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+nav {
+  background: var(--accent-light);
+  padding: 1.25rem 1.75rem;
+  border-radius: 8px;
+  margin-bottom: 3rem;
+}
+
+nav h2 {
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+
+nav ol {
+  margin: 0;
+  padding-left: 1.5rem;
+  line-height: 2;
+}
+
+nav a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+nav a:hover { text-decoration: underline; }
+
+section {
+  margin: 4rem 0;
+  scroll-margin-top: 1rem;
+}
+
+section h2 {
+  font-size: 1.55rem;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+section h3 {
+  font-size: 1.15rem;
+  margin-top: 2rem;
+  color: #2a2a2a;
+}
+
+section h4 {
+  font-size: 1rem;
+  margin-top: 1.5rem;
+  color: #444;
+}
+
+p { margin: 1rem 0; }
+
+.lead {
+  font-size: 1.05rem;
+  color: #2a2a2a;
+}
+
+.callout {
+  background: var(--highlight-light);
+  border-left: 4px solid var(--highlight);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.callout strong { color: var(--highlight); }
+
+.note {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.column-box {
+  background: var(--column-bg);
+  border: 1px dashed var(--column-border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin: 2rem 0;
+}
+
+.column-box .column-label {
+  display: inline-block;
+  background: var(--column-accent);
+  color: white;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 12px;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+
+.column-box h3 {
+  margin: 0.4rem 0 1rem;
+  font-size: 1.1rem;
+  color: var(--column-accent);
+}
+
+.column-box .column-tag {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-left: 0.6rem;
+}
+
+.demo {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin: 2rem 0;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+.demo h4 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.demo .caption {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+.demo canvas {
+  width: 100%;
+  height: auto;
+  background: #fafafa;
+  border-radius: 6px;
+  display: block;
+}
+
+.demo-split {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.demo-split .panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.demo-split .panel-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 720px) {
+  .demo-split { grid-template-columns: 1fr; }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  background: #f5f5f5;
+  border-radius: 6px;
+  align-items: center;
+}
+
+.controls label {
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.controls input[type="range"] { width: 160px; }
+
+.controls .value {
+  font-family: 'SF Mono', Menlo, monospace;
+  background: white;
+  padding: 0.2rem 0.55rem;
+  border-radius: 3px;
+  min-width: 2.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+}
+
+.controls button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 0.45rem 0.95rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.controls button:hover { background: #1e4a73; }
+
+.controls select {
+  padding: 0.3rem 0.55rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.95rem;
+  text-align: left;
+}
+
+th {
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+code {
+  font-family: 'SF Mono', Menlo, monospace;
+  background: var(--code-bg);
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.legend .item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend .swatch {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+footer {
+  margin-top: 5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+mjx-container { font-size: 1.05em !important; }
+mjx-container[display="true"] { margin: 1.2em 0 !important; }
+
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  background: var(--accent);
+  color: white;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  letter-spacing: 0.04em;
+}
+
+.tag.col {
+  background: var(--column-accent);
+}
+
+.kicker {
+  font-size: 0.85rem;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">やさしい入門 — 2026.06</div>
+  <h1>フーリエ変換ってなに？</h1>
+  <p class="subtitle">— 関数を「波の重ね合わせ」で書き直す道具 —</p>
+</header>
+
+<nav>
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#part0">なぜフーリエ級数を考えると嬉しいのか</a></li>
+    <li><a href="#part1">フーリエ級数 — 周期関数を波に分解する</a></li>
+    <li><a href="#part15">コラム: 三角関数の微積分と複素表示</a></li>
+    <li><a href="#part2">フーリエ変換 — 周期関数以外への拡張</a></li>
+    <li><a href="#part3">応用① 信号のノイズ除去</a></li>
+    <li><a href="#part4">応用② 天動説と周転円 — 千年前のフーリエ級数</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<!-- Part 0 -->
+<!-- ============================================================ -->
+<section id="part0">
+  <h2><span class="tag">Part 0</span>なぜフーリエ級数を考えると嬉しいのか</h2>
+
+  <p class="lead">
+    まず、なぜこんな道具を勉強する価値があるのかから始めます。
+  </p>
+
+  <h3>1 つの音は「混ざった波」だ</h3>
+  <p>
+    ピアノで「ド」「ミ」「ソ」を同時に弾いたときの音の波形は、ぐにゃっと複雑な形をしています。でもそれは、<strong>3 つのきれいな波（正弦波）の足し算</strong>にすぎません。
+  </p>
+
+  <p>
+    下の図の左が、3 本の正弦波と、それを足した結果（黒）。右はその「中身」を表した <strong>周波数空間</strong>の棒グラフです。横軸が周波数（波の細かさ）、縦軸がその波の強さ。<strong>下のスライダで各正弦波の強さを変えてみてください</strong>。左の波形と右の棒グラフが連動して動きます。
+  </p>
+
+  <div class="demo">
+    <h4>3 つの正弦波を足してみる（強さを動かせます）</h4>
+    <div class="demo-split">
+      <div class="panel">
+        <div class="panel-label">時間空間（波の形）</div>
+        <canvas id="canvasMixed" width="520" height="280"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-label">周波数空間（中身の内訳）</div>
+        <canvas id="canvasMixedSpec" width="340" height="280"></canvas>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="toggleAllWaves">個別波を全部表示</button>
+      <button id="mixedReset">標準値に戻す</button>
+    </div>
+    <div class="controls">
+      <label>
+        <input type="checkbox" id="showA1">
+        <span style="color:var(--wave-1); font-weight:600;">$\sin(t)$</span> を表示
+      </label>
+      <label>$\sin(t)$ の強さ:
+        <input type="range" id="rangeA1" min="0" max="1.5" step="0.05" value="1.0">
+        <span class="value" id="valA1">1.00</span>
+      </label>
+    </div>
+    <div class="controls">
+      <label>
+        <input type="checkbox" id="showA2">
+        <span style="color:var(--wave-2); font-weight:600;">$\sin(2t)$</span> を表示
+      </label>
+      <label>$\sin(2t)$ の強さ:
+        <input type="range" id="rangeA2" min="0" max="1.5" step="0.05" value="0.7">
+        <span class="value" id="valA2">0.70</span>
+      </label>
+    </div>
+    <div class="controls">
+      <label>
+        <input type="checkbox" id="showA3">
+        <span style="color:var(--wave-3); font-weight:600;">$\sin(3t)$</span> を表示
+      </label>
+      <label>$\sin(3t)$ の強さ:
+        <input type="range" id="rangeA3" min="0" max="1.5" step="0.05" value="0.4">
+        <span class="value" id="valA3">0.40</span>
+      </label>
+    </div>
+    <div class="legend">
+      <span class="item"><span class="swatch" style="background:var(--wave-1)"></span>$\sin(t)$</span>
+      <span class="item"><span class="swatch" style="background:var(--wave-2)"></span>$\sin(2t)$</span>
+      <span class="item"><span class="swatch" style="background:var(--wave-3)"></span>$\sin(3t)$</span>
+      <span class="item"><span class="swatch" style="background:var(--wave-sum); height:4px"></span>合成（観測される波形）</span>
+    </div>
+    <p class="caption">
+      「観測されるのは左の波形」だけど、「中身を知りたいときには右の棒グラフが欲しい」 — これがフーリエの考え方の出発点です。
+      たとえばどれか 1 つだけ強さを 0 にすると、棒が 1 本消え、合成の波形もシンプルになります。
+    </p>
+  </div>
+
+  <h3>「分ける」とできるようになること</h3>
+  <table>
+    <tr><th>領域</th><th>「分けると」できるようになること</th></tr>
+    <tr><td>音声</td><td>ノイズだけ消す / ボーカルだけ抽出 / イコライザで低音強化</td></tr>
+    <tr><td>画像</td><td>ぼかし・くっきり化・ノイズ除去 / JPEG 圧縮</td></tr>
+    <tr><td>物理</td><td>振動・電磁波・量子力学・地震波の解析</td></tr>
+    <tr><td>医療</td><td>MRI / CT 画像の再構成</td></tr>
+  </table>
+
+  <div class="callout">
+    <strong>この資料のゴール:</strong> 「どんな関数も、正弦波の重ね合わせとして書き直せる」という考え方と、それがなぜ便利か、現実のどこに使われているかが分かる状態にすること。<br>
+    数式の細部は覚えなくて大丈夫です。<strong>気持ち</strong>と <strong>3 つの応用例</strong>が腑に落ちれば十分。
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- Part 1 -->
+<!-- ============================================================ -->
+<section id="part1">
+  <h2><span class="tag">Part 1</span>フーリエ級数 — 周期関数を波に分解する</h2>
+
+  <h3>フーリエ級数とは</h3>
+  <p>
+    フーリエ級数は、<strong>周期関数（同じパターンを繰り返す関数）</strong>を「正弦波の足し算」で書き直す道具です。周期を $T$ とすると、基本となる周波数は
+  </p>
+
+  $$
+  \omega_0 = \frac{2\pi}{T}
+  $$
+
+  <p>
+    で、これを使って関数を次のように書きます:
+  </p>
+
+  $$
+  f(x) = a_0 + \sum_{n=1}^{\infty}\Big(a_n\cos(n\omega_0 x) + b_n\sin(n\omega_0 x)\Big)
+  $$
+
+  <p>
+    $n = 1, 2, 3, \ldots$ が「<strong>何番目の波か</strong>」を表す番号で、$a_n, b_n$ がそれぞれの波の <strong>強さ</strong> です。「周期 $T$ の関数は、$T$ の整数分の 1 の波長を持つ正弦波の重ね合わせで書ける」 — これがフーリエ級数のすべてです。
+  </p>
+
+  <h3>問い: こんな波も正弦波の足し算で書けるか？</h3>
+  <p>
+    たとえば、次のような<strong>カクカクした矩形波</strong>。これを <strong>$\sin$ の足し算</strong>だけで作れるでしょうか？
+  </p>
+
+  <div class="demo">
+    <h4>問題: この矩形波を正弦波だけで書けるか</h4>
+    <canvas id="canvasSquareTarget" width="800" height="220"></canvas>
+    <p class="caption">
+      ぱっと見、まったく形の違う $\sin$ を足してこの段差ができるとは思えません。さて。
+    </p>
+  </div>
+
+  <h3>答え: できます</h3>
+  <p>
+    下のデモで、足す正弦波の本数 $N$ を増やしてみてください。<strong>$N$ を増やすほど、丸かった波がだんだん矩形に寄っていきます</strong>。
+  </p>
+  <p>
+    左は時間空間で見た波の様子。右は周波数空間で、「どの波数の正弦波をどれだけ強く使っているか」の棒グラフです。Part 0 の 3 つの正弦波の例と同じ見方です。
+  </p>
+
+  <div class="demo">
+    <h4>矩形波 = 正弦波の重ね合わせ</h4>
+    <div class="demo-split">
+      <div class="panel">
+        <div class="panel-label">時間空間（波の形）</div>
+        <canvas id="canvasSquare" width="520" height="320"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-label">周波数空間（使っている波の強さ）</div>
+        <canvas id="canvasSquareSpec" width="340" height="320"></canvas>
+      </div>
+    </div>
+    <div class="controls">
+      <label>足す正弦波の本数 $N$:
+        <input type="range" id="rangeN" min="1" max="50" value="1">
+        <span class="value" id="valN">1</span>
+      </label>
+      <label>
+        <input type="checkbox" id="showComponents" checked>
+        個々の正弦波も表示
+      </label>
+    </div>
+    <p class="caption">
+      使っているのは奇数番のモードだけの $\sin$:
+      $\displaystyle f_N(t) = \tfrac{4}{\pi}\sum_{k=1}^{N} \tfrac{1}{2k-1}\sin\big((2k-1)\,t\big)$。
+      右の棒グラフを見ると、矩形波が「<strong>奇数倍の周波数だけ</strong>を、強さ $\tfrac{4}{\pi(2k-1)}$ ずつ使って作られている」ことが見えます。段差の所のツノは <strong>ギブス現象</strong>。
+    </p>
+  </div>
+
+  <p>
+    重要な観察: 周波数空間の棒グラフは <strong>離散的（飛び飛び）</strong> です。フーリエ級数の場合、使える正弦波が「基本周波数 $\omega_0$ の整数倍」しかないからです。
+  </p>
+
+  <div class="note">
+    👀 ここで <strong>周波数空間の棒グラフ</strong> の見方を覚えておいてください。あとでこの棒が「だんだん詰まって、最後には連続的になる」というのが、フーリエ変換への入り口になります。
+  </div>
+
+  <!-- column: orthogonality -->
+  <div class="column-box">
+    <span class="column-label">COLUMN — 計算テクニック</span>
+    <h3>強さ $a_n, b_n$ はどうやって取り出すか<span class="column-tag">概念的にはスキップしてOK</span></h3>
+    <p>
+      関数 $f(x)$ が与えられたとき、各正弦波の強さ $a_n, b_n$ は次の積分で出てきます:
+    </p>
+
+    $$
+    a_n = \frac{2}{T}\int_0^T f(x)\cos(n\omega_0 x)\, dx,\qquad
+    b_n = \frac{2}{T}\int_0^T f(x)\sin(n\omega_0 x)\, dx
+    $$
+
+    <p>
+      なぜこんな積分でうまく取り出せるかというと、三角関数には <strong>直交性</strong> と呼ばれる次の性質があるからです:
+    </p>
+
+    $$
+    \int_0^T \sin(n\omega_0 x)\sin(m\omega_0 x)\, dx
+      = \begin{cases} T/2 & (n = m) \\ 0 & (n \neq m) \end{cases}
+    $$
+
+    <p>
+      つまり「同じ周波数の波どうしを掛けて積分すれば残るけど、違う周波数だと <strong>1 周期で平均ゼロ</strong>になって消える」。これによって、調べたい周波数の $\sin$ を掛けて積分するだけで、欲しい強さだけが「ふるい分け」られる、というしくみです。
+    </p>
+    <p>
+      これは <strong>計算手続きのテクニック</strong>であり、フーリエ級数の概念そのものではありません。「概念は『正弦波の重ね合わせで関数を書ける』こと、テクニックは『直交性を使って各成分を取り出すこと』」と分けて覚えるのが楽です。
+    </p>
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- Part 1.5: Column on trig calculus & complex representation -->
+<!-- ============================================================ -->
+<section id="part15">
+  <h2><span class="tag col">Part 1.5</span>コラム: 三角関数の微積分と複素表示</h2>
+
+  <div class="column-box">
+    <span class="column-label">COLUMN — 道具の準備</span>
+    <h3>なぜ Part 2 でいきなり $e^{i\omega t}$ が出てくるのか</h3>
+
+    <p>
+      フーリエ級数は $\sin, \cos$ で書きました。ところがこの後のフーリエ変換では、いきなり指数関数 $e^{-i\omega t}$ が出てきます。これは <strong>別の道具を使い始めた</strong>わけではなく、$\sin, \cos$ を <strong>「書き換えて、扱いやすくしただけ」</strong>です。
+    </p>
+
+    <h4>三角関数の微分はサイクルする</h4>
+    <p>
+      $\sin, \cos$ は、微分するとお互いに行ったり来たりします:
+    </p>
+
+    $$
+    \tfrac{d}{dt}\sin(\omega t) = \omega\cos(\omega t),\qquad
+    \tfrac{d}{dt}\cos(\omega t) = -\omega\sin(\omega t)
+    $$
+
+    <p>
+      これは便利ですが、毎回「$\sin$ が $\cos$ になり、$\cos$ が $-\sin$ になる」と頭の中でひっくり返すのが面倒です。
+    </p>
+
+    <h4>オイラーの公式で 2 つをまとめる</h4>
+    <p>
+      ここで出てくるのが <strong>オイラーの公式</strong>:
+    </p>
+
+    $$
+    e^{i\theta} = \cos\theta + i\sin\theta
+    $$
+
+    <p>
+      この式は「$\cos$ と $\sin$ を、複素数（実部と虚部）にまとめた表記」です。$e^{i\theta}$ という 1 つの式の <strong>実部が $\cos\theta$</strong>、<strong>虚部が $\sin\theta$</strong> になっています。
+    </p>
+
+    <h4>複素指数なら、微分はただの掛け算</h4>
+    <p>
+      $e^{i\omega t}$ を $t$ で微分すると:
+    </p>
+
+    $$
+    \tfrac{d}{dt} e^{i\omega t} = i\omega\, e^{i\omega t}
+    $$
+
+    <p>
+      <strong>微分してもただ $i\omega$ が前に出るだけ</strong>。$\sin$ と $\cos$ の間を行き来する必要がなくなります。フーリエ変換の式で $e^{-i\omega t}$ が出てくるのは、ここで微分や積分が圧倒的に楽になるからです。
+    </p>
+
+    <h4>フーリエ級数も実は複素指数で書き直せる</h4>
+    <p>
+      オイラーの公式を逆に使うと:
+    </p>
+
+    $$
+    \cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2},\qquad
+    \sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}
+    $$
+
+    <p>
+      これを Part 1 のフーリエ級数の式に代入してまとめると、こうなります:
+    </p>
+
+    $$
+    f(x) = \sum_{n=-\infty}^{\infty} c_n\, e^{i n \omega_0 x}
+    $$
+
+    <p>
+      これは Part 1 の $a_n\cos + b_n\sin$ の式と <strong>完全に同じもの</strong> を、複素指数で書き直しただけです。Part 2 のフーリエ変換は、この複素指数版の自然な延長になっています。
+    </p>
+
+    <div class="callout">
+      まとめ: 複素指数 $e^{i\omega t}$ は、$\cos$ と $\sin$ を 1 つにまとめた書き方。微分・積分が掛け算・割り算になるので、計算が劇的に楽になる。<strong>概念は同じで、書き方を変えただけ</strong>。
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- Part 2 -->
+<!-- ============================================================ -->
+<section id="part2">
+  <h2><span class="tag">Part 2</span>フーリエ変換 — 周期関数以外への拡張</h2>
+
+  <h3>動機: 周期関数以外の関数にも適用したい</h3>
+  <p>
+    Part 1 のフーリエ級数は、扱えるのが <strong>周期関数だけ</strong>でした。しかし現実の世界には、<strong>周期的とは限らない関数</strong>もたくさんあります。たとえば 1 個だけポンと立ったパルス、ゆっくり広がっていくガウス分布、減衰しながら振動する波形、など。
+  </p>
+  <p>
+    こういう関数にも、同じように <strong>「中身を周波数空間で見る」</strong>ことができたら嬉しい。それがフーリエ変換の動機です。
+  </p>
+
+  <h3>まず手を動かしてみる: 矩形波の周期を広げる</h3>
+  <p>
+    数式を出す前に、ひとつ実験をしてみます。下のデモは <strong>等間隔に並んだ矩形パルスの列</strong>です。<strong>パルスの幅 $\tau$ は固定したまま、周期 $T$ だけを広げていく</strong>と、周波数空間の棒グラフがどう変わるかを見てください。
+  </p>
+
+  <div class="demo">
+    <h4>矩形波の周期 $T$ を広げると、スペクトルの間隔が狭まる</h4>
+    <div class="demo-split">
+      <div class="panel">
+        <div class="panel-label">時間空間（矩形パルスの列、周期 $T$）</div>
+        <canvas id="canvasFTIntroTime" width="520" height="280"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-label">周波数空間（棒グラフ + 包絡線）</div>
+        <canvas id="canvasFTIntroSpec" width="340" height="280"></canvas>
+      </div>
+    </div>
+    <div class="controls">
+      <label>周期 $T$:
+        <input type="range" id="rangeFTIntroT" min="2" max="20" step="0.1" value="3">
+        <span class="value" id="valFTIntroT">3.0</span>
+      </label>
+      <button id="ftIntroAnim">自動で広げる</button>
+      <button id="ftIntroReset">標準値に戻す</button>
+    </div>
+    <p class="caption">
+      左 — $T$ を大きくするとパルス同士の間が空いていきます。極限 $T \to \infty$ ではパルスが 1 個だけになります。<br>
+      右 — 棒の間隔 $\omega_0 = 2\pi/T$ が狭まり、薄く描いてある「包絡線」を細かく刻むようになります。最終的には棒が連続的に並んで、薄い曲線そのものになります。
+    </p>
+  </div>
+
+  <h3>観察できたこと</h3>
+  <ul>
+    <li><strong>$T$ が大きくなるほど、周波数空間の棒の間隔 $\omega_0 = 2\pi/T$ が狭くなる</strong></li>
+    <li>棒の頭は <strong>常にひとつの曲線（包絡線）</strong>の上に乗っている — つまり「本当の中身」はこの曲線として既に存在している</li>
+    <li>極限 $T \to \infty$ で棒は連続的にびっしり並び、最後には<strong>包絡線そのもの</strong>になる</li>
+  </ul>
+
+  <p>
+    この最後の <strong>連続的なスペクトル（包絡線）</strong>が、フーリエ変換 $F(\omega)$ です。Part 1 の棒グラフの「行き着く先」が、フーリエ変換だと思ってください。
+  </p>
+
+  <h3>フーリエ変換の式</h3>
+  <p>
+    こうして得られる連続版のスペクトルは、次のひとつの積分で書けます:
+  </p>
+
+  $$
+  F(\omega) = \int_{-\infty}^{\infty} f(t)\, e^{-i\omega t}\, dt
+  $$
+
+  <p>
+    ここに出てきた $e^{-i\omega t}$ は、Part 1.5 で説明したとおり「$\cos$ と $\sin$ を 1 つにまとめた表記」です。中身は今までと変わっていません。
+  </p>
+
+  <h3>逆変換 — 行きと帰りが対称</h3>
+  <p>
+    そして $F(\omega)$ から元の $f(t)$ を取り戻す式（逆変換）も、ほとんど同じ形:
+  </p>
+
+  $$
+  f(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty} F(\omega)\, e^{+i\omega t}\, d\omega
+  $$
+
+  <p>
+    符号と前の係数を除けば、順変換とまったく同じ形です。だから「周波数空間で加工してから時間空間に戻す」往復がとてもしやすい。これが応用上、フーリエ変換が扱いやすい変換だと言われる大きな理由です。
+  </p>
+
+  <!-- column: why exponential -->
+  <div class="column-box">
+    <span class="column-label">COLUMN — なぜ指数関数を使うのか</span>
+    <h3>$e^{-i\omega t}$ は飾りじゃない<span class="column-tag">概念には影響しない</span></h3>
+    <p>
+      Part 1.5 で見たとおり、複素指数 $e^{i\omega t}$ は <strong>微分しても $i\omega$ が前に出るだけ</strong>という性質を持っています:
+    </p>
+
+    $$
+    \frac{d}{dt}e^{i\omega t} = i\omega\, e^{i\omega t}
+    $$
+
+    <p>
+      これによって、微分方程式（時間で微分が入ってくる難しい方程式）が、フーリエ変換を通すと <strong>$i\omega$ を掛け算するだけの式</strong>に化けます。物理・工学でフーリエ変換が標準装備になっている本当の理由はここです。
+    </p>
+    <p>
+      ただし、これは <strong>計算上の利点</strong>であって、「正弦波の重ね合わせで関数を書く」というフーリエ変換の <strong>概念そのもの</strong>とは別の話です。コンセプトを掴むときは、$e^{-i\omega t}$ を「$\cos(\omega t) - i\sin(\omega t)$ をひとまとめにしたもの」と読み替えても問題ありません。
+    </p>
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- Part 3 -->
+<!-- ============================================================ -->
+<section id="part3">
+  <h2><span class="tag">Part 3</span>応用① 信号のノイズ除去</h2>
+
+  <p>
+    フーリエ変換のいちばん分かりやすい応用が、<strong>信号のノイズ除去</strong>です。
+  </p>
+
+  <h3>「細かさ」と「周波数」は同じこと</h3>
+  <p>
+    フーリエ級数の図で、$N$ を増やすほど波が <strong>細かいギザギザ</strong>になっていったのを思い出してください。これは偶然ではなく、関数の <strong>細かさは高い周波数成分</strong> として表れるからです。
+  </p>
+
+  <ul>
+    <li><strong>滑らかでなだらかな部分</strong> ← 低い周波数（ゆったりした正弦波）で作られる</li>
+    <li><strong>細かいギザギザ・段差</strong> ← 高い周波数（細かい正弦波）が必要</li>
+  </ul>
+
+  <p>
+    だから:
+  </p>
+  <ul>
+    <li>細かいギザギザ（=ノイズ）を表現するには、<strong>高い周波数の正弦波が必要</strong></li>
+    <li>逆に、<strong>高い周波数を取り除けば</strong>、なだらかな部分だけが残る</li>
+  </ul>
+
+  <p>
+    これが、フーリエ変換でノイズ除去ができる仕組みです。実際の手順はとてもシンプル:
+  </p>
+
+  <ol>
+    <li>ノイズ入り信号をフーリエ変換 → 周波数空間に持ち込む</li>
+    <li>高い周波数の成分を 0 にする（<strong>ローパスフィルタ</strong>）</li>
+    <li>逆フーリエ変換で時間空間に戻す</li>
+  </ol>
+
+  <div class="demo">
+    <h4>ノイズ入り信号 → 高周波をカット → 滑らかな信号</h4>
+    <canvas id="canvasDenoise" width="800" height="380"></canvas>
+    <div class="controls">
+      <label>残す周波数の上限（ローパスのしきい値）:
+        <input type="range" id="rangeCutoff" min="1" max="60" value="6">
+        <span class="value" id="valCutoff">6</span>
+      </label>
+      <button id="reroll">ノイズを作り直す</button>
+    </div>
+    <p class="caption">
+      上 : ノイズ入りの観測信号（黒）と、本来の信号（青の点線）。<br>
+      中 : 周波数スペクトル。低周波（左）に本物の山、高周波（右）に薄く広がっているのがノイズ。オレンジの線より右を 0 にする。<br>
+      下 : 高周波を切ってから逆変換した結果（赤）。元の青の点線とよく一致します。<br>
+      しきい値を小さくしすぎると、本来必要な部分まで削ってしまい、滑らかすぎる（=細部が消えた）信号になります。
+    </p>
+  </div>
+
+  <div class="callout">
+    フーリエ変換で「細かさ」と「周波数」がイコールでつながるので、<strong>「細かさを編集 = 周波数を編集」</strong> という発想が使えるようになる。これは信号でも、画像（2 次元のフーリエ変換）でも、まったく同じ理屈で動きます。
+  </div>
+
+  <p>
+    同じ仕組みが、スマホの音声ノイズリダクション、JPEG 画像圧縮、MRI / CT / 電子顕微鏡の像再構成など、いろんなところで使われています。
+  </p>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- Part 4 -->
+<!-- ============================================================ -->
+<section id="part4">
+  <h2><span class="tag">Part 4</span>応用② 天動説と周転円 — 千年前のフーリエ級数</h2>
+
+  <p class="lead">
+    最後は、フーリエ級数が「正式に発見されるはるか前」、紀元 2 世紀の天文学にすでに姿を現していた、という話です。
+  </p>
+
+  <h3>前提知識: 天動説の主張</h3>
+  <p>
+    古代ギリシア・プトレマイオスがまとめた天動説は、現代の科学から見ると、次の <strong>2 点</strong> でズレています。
+  </p>
+  <ul>
+    <li><strong>地球が宇宙の中心</strong>であり、太陽・月・惑星はその周りを動く、と考えた</li>
+    <li><strong>星の軌道は円</strong>である、と考えた（「神が作ったものは完全であるべき」という思想が背景にあった）</li>
+  </ul>
+
+  <h3>天動説の中で出てきた課題</h3>
+  <p>
+    ところが、実際に夜空の惑星を観測すると、上のシンプルなモデル（地球を中心とする 1 つの円運動）では <strong>位置がどうしても合わない</strong>。とくに火星や木星は、ときどき逆向きに進んでいるように見えます（<strong>逆行</strong>）。
+  </p>
+
+  <h3>考えられた説明: 周転円（エピサイクル）</h3>
+  <p>
+    そこで導入されたのが <strong>周転円（エピサイクル）</strong> という仕組みです。
+  </p>
+  <ul>
+    <li>惑星はまず、地球を中心とする大きな円（<strong>導円 / deferent</strong>）の上の 1 点を回る</li>
+    <li>その 1 点を中心として、さらに小さな円（<strong>周転円</strong>）の上を回る</li>
+    <li>誤差が残るなら、その周転円の上に <strong>もう一個</strong> 小さな円を載せる</li>
+    <li>こうやって円を階層化していくと、<strong>観測との誤差がどんどん小さくなる</strong></li>
+  </ul>
+
+  <div class="demo">
+    <h4>周転円を重ねるほど、観測軌道に近づいていく</h4>
+    <canvas id="canvasEpicycle" width="800" height="440"></canvas>
+    <div class="controls">
+      <label>周転円の数:
+        <input type="range" id="rangeEpi" min="1" max="8" value="1">
+        <span class="value" id="valEpi">1</span>
+      </label>
+      <button id="epiPause">一時停止</button>
+      <button id="epiReset">最初から</button>
+    </div>
+    <p class="caption">
+      薄い灰色の点線が「観測された惑星の軌道（目標）」。赤い線が、回転する円を重ねて描いた軌跡。円の数を増やすと、軌跡が目標にぴったり寄っていきます。
+    </p>
+  </div>
+
+  <h3>しかし、ここでやっていたことは…</h3>
+  <p>
+    円運動を $x$ 座標と $y$ 座標で書き下すと、それぞれが <strong>正弦波</strong>になります:
+  </p>
+
+  $$
+  x(t) = R\cos(\omega t),\qquad y(t) = R\sin(\omega t)
+  $$
+
+  <div class="demo">
+    <h4>円周上を動く点 → 射影は正弦波になる</h4>
+    <canvas id="canvasUnitCircle" width="800" height="520"></canvas>
+    <div class="controls">
+      <label>
+        <input type="checkbox" id="unitEpi1">
+        エピサイクル 1（半径小・3 倍速）を追加
+      </label>
+      <label>
+        <input type="checkbox" id="unitEpi2">
+        エピサイクル 2（さらに小・5 倍速）を追加
+      </label>
+      <button id="unitPause">一時停止</button>
+      <button id="unitReset">最初から</button>
+    </div>
+    <p class="caption">
+      左の円の上を黒い点が一定速度で回ります。点から <strong>横（青の点線）に伸ばした影 → 高さ $y$</strong> が、右の青いグラフ $\sin(\omega t)$ を描いていきます。
+      同じく点から <strong>下（オレンジの点線）に伸ばした影 → 横位置 $x$</strong> が、下のオレンジのグラフ $\cos(\omega t)$ を描いていきます。
+      つまり「円運動」と「正弦波」は同じものを別の角度から眺めただけです。<br>
+      エピサイクルを追加すると、点の軌跡はくるくるした曲線になり、射影のグラフは <strong>複数の正弦波の和</strong> に変わります。これがまさに Part 4 の周転円モデルと同じ仕組みです。
+    </p>
+  </div>
+
+  <p>
+    Part 1.5 で見たオイラーの公式を使えば、円運動はひとことで
+  </p>
+
+  $$
+  z(t) = R\, e^{i\omega t}
+  $$
+
+  <p>
+    と書けて、周転円を $N$ 個重ねるという操作は
+  </p>
+
+  $$
+  z(t) = \sum_{n} R_n\, e^{i\omega_n t}
+  $$
+
+  <p>
+    という形になります。これは Part 1.5 で出てきた <strong>「フーリエ級数を複素指数で書いた式」そのもの</strong>です。
+  </p>
+
+  <div class="callout">
+    <strong>つまり、プトレマイオスたちがやっていたのは、知らないうちに <em>「惑星の軌道をフーリエ級数で近似する」</em> という作業でした。</strong><br>
+    だから周転円の数を増やせば誤差が小さくなったのは、ある種当然のことです。フーリエ級数は十分な項を取れば、任意の周期軌道を近似できるからです。
+  </div>
+
+  <h3>そして、太陽中心 + 楕円軌道へ</h3>
+  <p>
+    その後、コペルニクスが <strong>太陽を中心</strong>に置き、ケプラーが <strong>軌道は楕円</strong>であることを示しました。これにより、何重もの周転円を積み上げなくても、観測とぴたりと一致するモデルが出来上がりました。これが現代まで続く地動説の基本形です。
+  </p>
+
+  <div class="demo">
+    <h4>太陽の周りを楕円軌道で回る地球</h4>
+    <canvas id="canvasEarthOrbit" width="800" height="420"></canvas>
+    <div class="controls">
+      <button id="earthPause">一時停止</button>
+      <button id="earthReset">最初から</button>
+    </div>
+    <p class="caption">
+      ケプラーの第 1 法則:「惑星は太陽を <strong>一つの焦点</strong> とする楕円軌道を描く」。<br>
+      ケプラーの第 2 法則:「面積速度は一定」 — 太陽に近いところ（近日点）では地球は速く、遠いところ（遠日点）では遅く動きます。アニメで地球のスピードが変わって見えるのはそのためです。<br>
+      （視認しやすくするため離心率はかなり強調しています。本物の地球の軌道はずっと円に近いです。）
+    </p>
+  </div>
+
+  <p>
+    興味深いのは、楕円軌道もフーリエ級数で書けば <strong>たった少数の円の重ね合わせ</strong>で表せる、ということです。<strong>周転円モデルは物理的には間違っていたが、近似の方法としては正しかった</strong>のです。
+  </p>
+
+  <div class="note">
+    教科書では「地動説に置き換わって周転円は捨てられた」と学びます。しかし、その数学的な発想 — <strong>「円運動（正弦波）を重ねて複雑な動きを表現する」</strong> — は 1500 年の時を超えて、画像処理・音声処理・量子力学のなかで生き続けています。それが、今回学んだフーリエ級数・フーリエ変換です。
+  </div>
+</section>
+
+<footer>
+  この資料は、工学系出身の筆者から、数学に興味のある人向けに作成したフーリエ変換の解説資料です。<br>
+  2026-06-15 作成 / アニメーションは Canvas + MathJax で実装。
+</footer>
+
+
+<!-- ============================================================ -->
+<!-- Scripts -->
+<!-- ============================================================ -->
+<script>
+(function () {
+  'use strict';
+
+  // ----------------------------------------------------------------
+  // Utility
+  // ----------------------------------------------------------------
+  function setupHiDPICanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  function axis(ctx, w, h) {
+    ctx.strokeStyle = '#dddddd';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.stroke();
+  }
+
+  function sinc(x) {
+    if (Math.abs(x) < 1e-9) return 1;
+    return Math.sin(x) / x;
+  }
+
+  // ----------------------------------------------------------------
+  // Part 0: mixed waves (interactive)
+  // ----------------------------------------------------------------
+  const mixedColors = [
+    'rgba(44,93,143,0.55)',   // n=1
+    'rgba(180,83,9,0.55)',    // n=2
+    'rgba(22,101,52,0.55)'    // n=3
+  ];
+  const mixedColorsSolid = [
+    'rgba(44,93,143,0.9)',
+    'rgba(180,83,9,0.9)',
+    'rgba(22,101,52,0.9)'
+  ];
+  const mixedColorsFaded = [
+    'rgba(44,93,143,0.22)',
+    'rgba(180,83,9,0.22)',
+    'rgba(22,101,52,0.22)'
+  ];
+
+  function getMixedAmps() {
+    return [
+      parseFloat(document.getElementById('rangeA1').value),
+      parseFloat(document.getElementById('rangeA2').value),
+      parseFloat(document.getElementById('rangeA3').value)
+    ];
+  }
+
+  function drawMixedTime() {
+    const canvas = document.getElementById('canvasMixed');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+    axis(ctx, w, h);
+
+    const amps = getMixedAmps();
+    const samples = 600;
+    const tMin = 0, tMax = 4 * Math.PI;
+    const scaleY = h * 0.16;
+
+    const showFlags = [
+      document.getElementById('showA1').checked,
+      document.getElementById('showA2').checked,
+      document.getElementById('showA3').checked
+    ];
+
+    // --- Layer 1 (bottom): individual sine waves (thin, dim) ---
+    for (let n = 1; n <= 3; n++) {
+      if (!showFlags[n - 1]) continue;
+      const a = amps[n - 1];
+      ctx.strokeStyle = mixedColors[n - 1];
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i < samples; i++) {
+        const t = tMin + (i / (samples - 1)) * (tMax - tMin);
+        const x = (i / (samples - 1)) * w;
+        const y = h / 2 - a * Math.sin(n * t) * scaleY;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // --- Layer 2 (top): composite wave (thick, bold, with halo) ---
+    const checkedCount = showFlags.filter(Boolean).length;
+    const anyChecked = checkedCount > 0;
+    const useFlags = anyChecked ? showFlags : [true, true, true];
+    // Don't draw composite when exactly 1 wave is visible — it would be redundant
+    const showComposite = (checkedCount !== 1);
+
+    if (showComposite) {
+      // halo (white outline so the composite stands out over the colored sines)
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 6;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < samples; i++) {
+        const t = tMin + (i / (samples - 1)) * (tMax - tMin);
+        const x = (i / (samples - 1)) * w;
+        let sum = 0;
+        for (let n = 1; n <= 3; n++) {
+          if (useFlags[n - 1]) sum += amps[n - 1] * Math.sin(n * t);
+        }
+        const y = h / 2 - sum * scaleY;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // main composite stroke
+      ctx.strokeStyle = '#1a1a1a';
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      for (let i = 0; i < samples; i++) {
+        const t = tMin + (i / (samples - 1)) * (tMax - tMin);
+        const x = (i / (samples - 1)) * w;
+        let sum = 0;
+        for (let n = 1; n <= 3; n++) {
+          if (useFlags[n - 1]) sum += amps[n - 1] * Math.sin(n * t);
+        }
+        const y = h / 2 - sum * scaleY;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#888';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('t', w - 12, h / 2 - 4);
+
+    ctx.font = '11px sans-serif';
+    if (!anyChecked) {
+      ctx.fillStyle = '#666';
+      ctx.fillText('合成 = 3 つすべての和（チェックを入れると、入れた分だけの和になります）', 12, h - 8);
+    } else if (checkedCount === 1) {
+      ctx.fillStyle = '#999';
+      ctx.fillText('選択中の波が 1 本のみ — 合成波は表示していません', 12, h - 8);
+    } else {
+      ctx.fillStyle = '#666';
+      const used = [1,2,3].filter(n => showFlags[n-1]).map(n => 'sin(' + (n>1?n:'') + 't)').join(' + ');
+      ctx.fillText('合成 = ' + used, 12, h - 8);
+    }
+  }
+
+  function drawMixedSpec() {
+    const canvas = document.getElementById('canvasMixedSpec');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const amps = getMixedAmps();
+    const showFlags = [
+      document.getElementById('showA1').checked,
+      document.getElementById('showA2').checked,
+      document.getElementById('showA3').checked
+    ];
+    const anyChecked = showFlags.some(Boolean);
+
+    const padL = 40, padR = 18, padT = 22, padB = 36;
+    const innerW = w - padL - padR;
+    const innerH = h - padT - padB;
+
+    ctx.strokeStyle = '#bbb';
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + innerH);
+    ctx.lineTo(padL + innerW, padT + innerH);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + innerH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#666';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('強さ', 4, padT + 8);
+    ctx.fillText('波数 n', padL + innerW - 38, padT + innerH + 18);
+
+    const maxN = 6;
+    const maxMag = 1.5;
+    const barW = innerW / maxN * 0.4;
+
+    for (let n = 1; n <= maxN; n++) {
+      const mag = (n <= 3) ? amps[n - 1] : 0;
+      const cx = padL + ((n - 0.5) / maxN) * innerW;
+      const height = (mag / maxMag) * innerH;
+
+      // determine bar color: solid if checked (or if none-checked fallback mode), faded if unchecked
+      let barFill;
+      let isFaded = false;
+      if (n > 3) {
+        barFill = '#e0e0e0';
+      } else if (!anyChecked) {
+        barFill = mixedColorsSolid[n - 1];
+      } else if (showFlags[n - 1]) {
+        barFill = mixedColorsSolid[n - 1];
+      } else {
+        barFill = mixedColorsFaded[n - 1];
+        isFaded = true;
+      }
+      ctx.fillStyle = barFill;
+      if (height > 0) {
+        ctx.fillRect(cx - barW / 2, padT + innerH - height, barW, height);
+      } else {
+        ctx.fillStyle = '#e8e8e8';
+        ctx.fillRect(cx - barW / 2, padT + innerH - 1, barW, 1);
+      }
+
+      ctx.fillStyle = '#555';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('n=' + n, cx, padT + innerH + 16);
+      if (mag > 0.02) {
+        ctx.fillStyle = isFaded ? '#bbb' : '#333';
+        ctx.fillText(mag.toFixed(2), cx, padT + innerH - height - 4);
+      }
+      ctx.textAlign = 'start';
+    }
+  }
+
+  function updateMixedLabels() {
+    document.getElementById('valA1').textContent = parseFloat(document.getElementById('rangeA1').value).toFixed(2);
+    document.getElementById('valA2').textContent = parseFloat(document.getElementById('rangeA2').value).toFixed(2);
+    document.getElementById('valA3').textContent = parseFloat(document.getElementById('rangeA3').value).toFixed(2);
+  }
+
+  function redrawMixed() {
+    updateMixedLabels();
+    if (document.getElementById('toggleAllWaves')) updateToggleAllBtn();
+    drawMixedTime();
+    drawMixedSpec();
+  }
+
+  function updateToggleAllBtn() {
+    const allChecked = ['showA1', 'showA2', 'showA3']
+      .every(id => document.getElementById(id).checked);
+    document.getElementById('toggleAllWaves').textContent =
+      allChecked ? '個別波を全部隠す' : '個別波を全部表示';
+  }
+
+  ['rangeA1', 'rangeA2', 'rangeA3'].forEach(id => {
+    document.getElementById(id).addEventListener('input', redrawMixed);
+  });
+  ['showA1', 'showA2', 'showA3'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      updateToggleAllBtn();
+      redrawMixed();
+    });
+  });
+
+  document.getElementById('toggleAllWaves').addEventListener('click', () => {
+    const ids = ['showA1', 'showA2', 'showA3'];
+    const allChecked = ids.every(id => document.getElementById(id).checked);
+    ids.forEach(id => { document.getElementById(id).checked = !allChecked; });
+    updateToggleAllBtn();
+    redrawMixed();
+  });
+
+  document.getElementById('mixedReset').addEventListener('click', () => {
+    document.getElementById('rangeA1').value = 1.0;
+    document.getElementById('rangeA2').value = 0.7;
+    document.getElementById('rangeA3').value = 0.4;
+    document.getElementById('showA1').checked = false;
+    document.getElementById('showA2').checked = false;
+    document.getElementById('showA3').checked = false;
+    updateToggleAllBtn();
+    redrawMixed();
+  });
+
+  // ----------------------------------------------------------------
+  // Part 1 target square wave (the "problem" panel)
+  // ----------------------------------------------------------------
+  function drawSquareTarget() {
+    const canvas = document.getElementById('canvasSquareTarget');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+    axis(ctx, w, h);
+
+    const amp = h * 0.34;
+    const period = w / 2;
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 1) {
+      const phase = (x % period) / period;
+      const y = h / 2 - (phase < 0.5 ? amp : -amp);
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#888';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('?', w / 2 - 4, 24);
+    ctx.fillText('t', w - 12, h / 2 - 4);
+  }
+
+  // ----------------------------------------------------------------
+  // Part 1: square wave Fourier approximation (time + spectrum)
+  // ----------------------------------------------------------------
+  function drawSquareTime() {
+    const canvas = document.getElementById('canvasSquare');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+    axis(ctx, w, h);
+
+    const N = parseInt(document.getElementById('rangeN').value, 10);
+    const showComp = document.getElementById('showComponents').checked;
+    document.getElementById('valN').textContent = N;
+
+    ctx.strokeStyle = '#cccccc';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    const targetAmp = h * 0.32;
+    const period = w / 2;
+    for (let x = 0; x <= w; x += 1) {
+      const phase = (x % period) / period;
+      const y = h / 2 - (phase < 0.5 ? targetAmp : -targetAmp);
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const samples = 1000;
+    const tMin = 0, tMax = 4 * Math.PI;
+    const scaleY = h * 0.28;
+
+    if (showComp) {
+      ctx.lineWidth = 1;
+      for (let k = 1; k <= N; k++) {
+        const n = 2 * k - 1;
+        const hue = (k * 47) % 360;
+        ctx.strokeStyle = `hsla(${hue}, 60%, 50%, 0.28)`;
+        ctx.beginPath();
+        for (let i = 0; i < samples; i++) {
+          const t = tMin + (i / (samples - 1)) * (tMax - tMin);
+          const x = (i / (samples - 1)) * w;
+          const val = (4 / Math.PI) * Math.sin(n * t) / n;
+          const y = h / 2 - val * scaleY;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i < samples; i++) {
+      const t = tMin + (i / (samples - 1)) * (tMax - tMin);
+      const x = (i / (samples - 1)) * w;
+      let val = 0;
+      for (let k = 1; k <= N; k++) {
+        const n = 2 * k - 1;
+        val += (4 / Math.PI) * Math.sin(n * t) / n;
+      }
+      const y = h / 2 - val * scaleY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#444';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(`正弦波 ${N} 本の和`, 12, 22);
+    ctx.fillStyle = '#999';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('点線: 目標の矩形波', 12, 40);
+  }
+
+  function drawSquareSpec() {
+    const canvas = document.getElementById('canvasSquareSpec');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const N = parseInt(document.getElementById('rangeN').value, 10);
+
+    const padL = 36, padR = 18, padT = 22, padB = 36;
+    const innerW = w - padL - padR;
+    const innerH = h - padT - padB;
+
+    ctx.strokeStyle = '#bbb';
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + innerH);
+    ctx.lineTo(padL + innerW, padT + innerH);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + innerH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#666';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('強さ', 4, padT + 8);
+    ctx.fillText('波数 n', padL + innerW - 38, padT + innerH + 18);
+
+    const maxN = 19;
+    const maxMag = 4 / Math.PI;
+    const barW = (innerW / maxN) * 0.5;
+
+    for (let n = 1; n <= maxN; n++) {
+      const cx = padL + ((n - 0.5) / maxN) * innerW;
+      const isOdd = (n % 2 === 1);
+      const k = (n + 1) / 2;
+      const usedHere = isOdd && k <= N;
+      const mag = isOdd ? (4 / Math.PI) / n : 0;
+      if (!isOdd) {
+        ctx.fillStyle = '#e6e6e6';
+      } else if (usedHere) {
+        const hue = (k * 47) % 360;
+        ctx.fillStyle = `hsla(${hue}, 60%, 50%, 0.9)`;
+      } else {
+        ctx.fillStyle = '#dcdcdc';
+      }
+      const height = (mag / maxMag) * innerH;
+      ctx.fillRect(cx - barW / 2, padT + innerH - height, barW, Math.max(1, height));
+
+      if (n <= 11) {
+        ctx.fillStyle = '#666';
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(n), cx, padT + innerH + 14);
+        ctx.textAlign = 'start';
+      }
+    }
+
+    ctx.fillStyle = '#444';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(`使用中の本数: ${N}`, padL, padT - 6);
+    ctx.fillStyle = '#999';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('色付き=使用中、薄灰=未使用', padL, h - 6);
+  }
+
+  document.getElementById('rangeN').addEventListener('input', () => {
+    drawSquareTime();
+    drawSquareSpec();
+  });
+  document.getElementById('showComponents').addEventListener('change', drawSquareTime);
+
+  // ----------------------------------------------------------------
+  // Part 2: pulse-train + spectrum, T sweep
+  // ----------------------------------------------------------------
+  const FT_TAU = 1.0; // fixed pulse width
+
+  let ftIntroAnimId = null;
+
+  function drawFTIntroTime() {
+    const canvas = document.getElementById('canvasFTIntroTime');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const T = parseFloat(document.getElementById('rangeFTIntroT').value);
+    document.getElementById('valFTIntroT').textContent = T.toFixed(1);
+
+    const tWin = 24;
+    const xOfT = (t) => w / 2 + (t / tWin) * w;
+
+    const baselineY = h * 0.62;
+    const pulseTopY = h * 0.22;
+
+    // baseline reference (thin gray)
+    ctx.strokeStyle = '#dddddd';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, baselineY);
+    ctx.lineTo(w, baselineY);
+    ctx.stroke();
+
+    // build pulse edges within window (+ a margin)
+    const kMax = Math.ceil(tWin / (2 * T)) + 2;
+    const edges = [];
+    for (let k = -kMax; k <= kMax; k++) {
+      const center = k * T;
+      edges.push({ t: center - FT_TAU / 2, type: 'up' });
+      edges.push({ t: center + FT_TAU / 2, type: 'down' });
+    }
+    edges.sort((a, b) => a.t - b.t);
+
+    const tStart = -tWin / 2;
+    const tEnd = tWin / 2;
+
+    // determine whether left edge starts inside a pulse
+    let startInside = false;
+    for (let k = -kMax; k <= kMax; k++) {
+      if (Math.abs(tStart - k * T) <= FT_TAU / 2) { startInside = true; break; }
+    }
+
+    // fill area under curve (soft tint)
+    ctx.fillStyle = 'rgba(44,93,143,0.13)';
+    ctx.beginPath();
+    ctx.moveTo(0, baselineY);
+    let cy = startInside ? pulseTopY : baselineY;
+    ctx.lineTo(0, cy);
+    for (const e of edges) {
+      if (e.t < tStart || e.t > tEnd) continue;
+      const x = xOfT(e.t);
+      ctx.lineTo(x, cy);
+      cy = (e.type === 'up') ? pulseTopY : baselineY;
+      ctx.lineTo(x, cy);
+    }
+    ctx.lineTo(w, cy);
+    ctx.lineTo(w, baselineY);
+    ctx.closePath();
+    ctx.fill();
+
+    // square waveform stroke
+    ctx.strokeStyle = '#2c5d8f';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    cy = startInside ? pulseTopY : baselineY;
+    ctx.moveTo(0, cy);
+    for (const e of edges) {
+      if (e.t < tStart || e.t > tEnd) continue;
+      const x = xOfT(e.t);
+      ctx.lineTo(x, cy);
+      cy = (e.type === 'up') ? pulseTopY : baselineY;
+      ctx.lineTo(x, cy);
+    }
+    ctx.lineTo(w, cy);
+    ctx.stroke();
+
+    // header label
+    ctx.fillStyle = '#444';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(`周期 T = ${T.toFixed(1)}　パルス幅 τ = ${FT_TAU.toFixed(1)}（固定）`, 12, 22);
+
+    // axis labels
+    ctx.fillStyle = '#888';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('t', w - 12, baselineY - 4);
+    ctx.fillText('0', 4, baselineY + 12);
+
+    // T bracket between two adjacent pulse centers
+    const x0 = xOfT(0);
+    const x1 = xOfT(T);
+    if (x1 - x0 > 30 && x1 < w) {
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.4;
+      const yB = baselineY + 22;
+      ctx.beginPath();
+      ctx.moveTo(x0, yB); ctx.lineTo(x1, yB);
+      ctx.moveTo(x0, yB - 4); ctx.lineTo(x0, yB + 4);
+      ctx.moveTo(x1, yB - 4); ctx.lineTo(x1, yB + 4);
+      ctx.stroke();
+      ctx.fillStyle = '#b45309';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('T', (x0 + x1) / 2, yB + 15);
+      ctx.textAlign = 'start';
+    }
+  }
+
+  function drawFTIntroSpec() {
+    const canvas = document.getElementById('canvasFTIntroSpec');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const T = parseFloat(document.getElementById('rangeFTIntroT').value);
+
+    const padL = 36, padR = 18, padT = 22, padB = 36;
+    const innerW = w - padL - padR;
+    const innerH = h - padT - padB;
+
+    ctx.strokeStyle = '#bbb';
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + innerH);
+    ctx.lineTo(padL + innerW, padT + innerH);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + innerH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#666';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('強さ', 4, padT + 8);
+    ctx.fillText('ω', padL + innerW - 14, padT + innerH + 18);
+
+    // envelope: tau * |sinc(omega * tau / 2)|
+    const omegaMax = 4 * Math.PI; // show a few sinc lobes
+    const xOfOmega = (omega) => padL + (omega / omegaMax) * innerW;
+    const yOfMag = (m) => padT + innerH - Math.min(1, m / FT_TAU) * innerH * 0.92;
+
+    // envelope curve
+    ctx.strokeStyle = 'rgba(44,93,143,0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 400; i++) {
+      const omega = (i / 400) * omegaMax;
+      const m = FT_TAU * Math.abs(sinc(omega * FT_TAU / 2));
+      const x = xOfOmega(omega);
+      const y = yOfMag(m);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // discrete bars at n * omega0
+    const omega0 = 2 * Math.PI / T;
+    ctx.strokeStyle = '#2c5d8f';
+    ctx.lineWidth = 2;
+    for (let n = 0; n * omega0 <= omegaMax; n++) {
+      const omega = n * omega0;
+      const m = FT_TAU * Math.abs(sinc(omega * FT_TAU / 2));
+      const x = xOfOmega(omega);
+      const y = yOfMag(m);
+      ctx.beginPath();
+      ctx.moveTo(x, padT + innerH);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.fillStyle = '#2c5d8f';
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#444';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(`棒の間隔 ω₀ = 2π/T ≈ ${omega0.toFixed(2)}`, padL, padT - 6);
+    ctx.fillStyle = '#888';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('薄い曲線: 包絡線 (連続スペクトル)', padL, h - 6);
+  }
+
+  function drawFTIntro() {
+    drawFTIntroTime();
+    drawFTIntroSpec();
+  }
+
+  document.getElementById('rangeFTIntroT').addEventListener('input', () => {
+    if (ftIntroAnimId) { cancelAnimationFrame(ftIntroAnimId); ftIntroAnimId = null;
+      document.getElementById('ftIntroAnim').textContent = '自動で広げる';
+    }
+    drawFTIntro();
+  });
+
+  document.getElementById('ftIntroAnim').addEventListener('click', (e) => {
+    if (ftIntroAnimId) {
+      cancelAnimationFrame(ftIntroAnimId);
+      ftIntroAnimId = null;
+      e.target.textContent = '自動で広げる';
+      return;
+    }
+    e.target.textContent = '止める';
+    const range = document.getElementById('rangeFTIntroT');
+    let t = parseFloat(range.value);
+    let dir = 1;
+    function step() {
+      t += 0.05 * dir;
+      if (t >= 20) { t = 20; dir = -1; }
+      if (t <= 2) { t = 2; dir = 1; }
+      range.value = t;
+      drawFTIntro();
+      ftIntroAnimId = requestAnimationFrame(step);
+    }
+    ftIntroAnimId = requestAnimationFrame(step);
+  });
+
+  document.getElementById('ftIntroReset').addEventListener('click', () => {
+    if (ftIntroAnimId) {
+      cancelAnimationFrame(ftIntroAnimId);
+      ftIntroAnimId = null;
+      document.getElementById('ftIntroAnim').textContent = '自動で広げる';
+    }
+    document.getElementById('rangeFTIntroT').value = 3;
+    drawFTIntro();
+  });
+
+  // ----------------------------------------------------------------
+  // Part 3: Denoising demo
+  // ----------------------------------------------------------------
+  let denoiseSeed = 1;
+  function mulberry32(a) {
+    return function () {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function drawDenoise() {
+    const canvas = document.getElementById('canvasDenoise');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const cutoff = parseInt(document.getElementById('rangeCutoff').value, 10);
+    document.getElementById('valCutoff').textContent = cutoff;
+
+    const N = 256;
+    const rng = mulberry32(denoiseSeed);
+
+    const clean = new Array(N);
+    for (let i = 0; i < N; i++) {
+      const x = (i / N) * 2 * Math.PI;
+      clean[i] = Math.sin(x) + 0.5 * Math.sin(2 * x + 0.5);
+    }
+    const noisy = clean.map(v => v + (rng() - 0.5) * 1.2);
+
+    const real = new Array(N).fill(0);
+    const imag = new Array(N).fill(0);
+    for (let k = 0; k < N; k++) {
+      let re = 0, im = 0;
+      for (let n = 0; n < N; n++) {
+        const ang = -2 * Math.PI * k * n / N;
+        re += noisy[n] * Math.cos(ang);
+        im += noisy[n] * Math.sin(ang);
+      }
+      real[k] = re / N;
+      imag[k] = im / N;
+    }
+    const mag = real.map((r, k) => Math.hypot(r, imag[k]));
+
+    const real2 = real.slice();
+    const imag2 = imag.slice();
+    for (let k = 0; k < N; k++) {
+      if (!(k < cutoff || k > N - cutoff)) {
+        real2[k] = 0;
+        imag2[k] = 0;
+      }
+    }
+    const restored = new Array(N).fill(0);
+    for (let n = 0; n < N; n++) {
+      let val = 0;
+      for (let k = 0; k < N; k++) {
+        const ang = 2 * Math.PI * k * n / N;
+        val += real2[k] * Math.cos(ang) - imag2[k] * Math.sin(ang);
+      }
+      restored[n] = val;
+    }
+
+    const panelH = (h - 30) / 3;
+    const padTop = 5;
+
+    function drawSignal(arr, color, panel, lw, dashed, label) {
+      const baseY = padTop + panel * panelH + panelH / 2;
+      const amp = panelH * 0.38;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      if (dashed) ctx.setLineDash([4, 4]); else ctx.setLineDash([]);
+      ctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        const x = (i / (N - 1)) * w;
+        const y = baseY - arr[i] * amp / 2;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (label) {
+        ctx.fillStyle = '#444';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(label, 8, padTop + panel * panelH + 14);
+      }
+    }
+
+    drawSignal(clean, 'rgba(44,93,143,0.7)', 0, 1.5, true, '上 : 観測信号（黒）と本来の信号（青の点線）');
+    drawSignal(noisy, '#1a1a1a', 0, 1, false, null);
+
+    const panel = 1;
+    const baseY = padTop + panel * panelH + panelH - 10;
+    ctx.strokeStyle = '#bbb';
+    ctx.beginPath();
+    ctx.moveTo(0, baseY); ctx.lineTo(w, baseY); ctx.stroke();
+    ctx.fillStyle = '#444';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('中 : 周波数スペクトル（しきい値の右側を 0 にする）', 8, padTop + panel * panelH + 14);
+
+    const Nshow = N / 2;
+    const maxMag = Math.max(...mag.slice(0, Nshow));
+    const ampSpec = panelH * 0.7;
+    for (let k = 0; k < Nshow; k++) {
+      const x = (k / Nshow) * w;
+      const v = (mag[k] / maxMag) * ampSpec;
+      const cut = (k >= cutoff);
+      ctx.strokeStyle = cut ? 'rgba(180,83,9,0.4)' : '#2c5d8f';
+      ctx.lineWidth = cut ? 1 : 2;
+      ctx.beginPath();
+      ctx.moveTo(x, baseY);
+      ctx.lineTo(x, baseY - v);
+      ctx.stroke();
+    }
+    const cutX = (cutoff / Nshow) * w;
+    ctx.strokeStyle = '#b45309';
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cutX, padTop + panel * panelH + 4);
+    ctx.lineTo(cutX, baseY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#b45309';
+    ctx.fillText('しきい値 →', cutX + 4, padTop + panel * panelH + 30);
+
+    drawSignal(clean, 'rgba(44,93,143,0.7)', 2, 1.5, true, '下 : 復元した信号（赤）と本来の信号（青の点線）');
+    drawSignal(restored, '#b45309', 2, 2, false, null);
+  }
+
+  document.getElementById('rangeCutoff').addEventListener('input', drawDenoise);
+  document.getElementById('reroll').addEventListener('click', () => {
+    denoiseSeed = Math.floor(Math.random() * 1e6);
+    drawDenoise();
+  });
+
+  // ----------------------------------------------------------------
+  // Part 4: Epicycles
+  // ----------------------------------------------------------------
+  const epiCoefs = [
+    { n: 1,  re: 130, im: 0 },
+    { n: -2, re: 35, im: 20 },
+    { n: 3,  re: 22, im: -15 },
+    { n: -4, re: 14, im: 8 },
+    { n: 5,  re: 9,  im: -6 },
+    { n: -6, re: 6,  im: 4 },
+    { n: 7,  re: 4,  im: -3 },
+    { n: -8, re: 3,  im: 2 }
+  ];
+
+  let epiT = 0;
+  let epiPaused = false;
+  let epiTrail = [];
+  let epiAnimId = null;
+  let lastN = 1;
+  let targetSamples = null;
+
+  function computeTarget() {
+    const samples = 1200;
+    const pts = [];
+    for (let i = 0; i < samples; i++) {
+      const t = (i / samples) * 2 * Math.PI;
+      let re = 0, im = 0;
+      for (const c of epiCoefs) {
+        re += c.re * Math.cos(c.n * t) - c.im * Math.sin(c.n * t);
+        im += c.re * Math.sin(c.n * t) + c.im * Math.cos(c.n * t);
+      }
+      pts.push({ x: re, y: im });
+    }
+    targetSamples = pts;
+  }
+  computeTarget();
+
+  function drawEpicycle() {
+    const canvas = document.getElementById('canvasEpicycle');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const N = parseInt(document.getElementById('rangeEpi').value, 10);
+    document.getElementById('valEpi').textContent = N;
+    if (N !== lastN) {
+      epiTrail = [];
+      lastN = N;
+    }
+
+    const cx = w / 2;
+    const cy = h / 2;
+
+    ctx.strokeStyle = 'rgba(80,80,80,0.75)';
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    targetSamples.forEach((p, i) => {
+      const x = cx + p.x;
+      const y = cy + p.y;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    let curX = cx, curY = cy;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < N; i++) {
+      const c = epiCoefs[i];
+      const r = Math.hypot(c.re, c.im);
+      const phi = Math.atan2(c.im, c.re);
+      const angle = c.n * epiT + phi;
+
+      ctx.strokeStyle = 'rgba(44,93,143,0.18)';
+      ctx.beginPath();
+      ctx.arc(curX, curY, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const nx = curX + r * Math.cos(angle);
+      const ny = curY + r * Math.sin(angle);
+      ctx.strokeStyle = 'rgba(44,93,143,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(curX, curY);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+
+      ctx.fillStyle = '#2c5d8f';
+      ctx.beginPath();
+      ctx.arc(curX, curY, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      curX = nx; curY = ny;
+    }
+
+    ctx.fillStyle = '#b45309';
+    ctx.beginPath();
+    ctx.arc(curX, curY, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (!epiPaused) {
+      epiTrail.push({ x: curX, y: curY });
+      if (epiTrail.length > 1400) epiTrail.shift();
+    }
+
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    epiTrail.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = '#444';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#444';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('地球', cx + 8, cy - 6);
+
+    ctx.fillStyle = '#333';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(`周転円の数 N = ${N}`, 12, 22);
+
+    // legend box (top-right)
+    const legendW = 240;
+    const legendH = 64;
+    const legendX = w - legendW - 12;
+    const legendY = 12;
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.strokeStyle = '#999';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.rect(legendX, legendY, legendW, legendH);
+    ctx.fill();
+    ctx.stroke();
+
+    // sample dashed line for observed
+    ctx.strokeStyle = 'rgba(80,80,80,0.85)';
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(legendX + 12, legendY + 22);
+    ctx.lineTo(legendX + 52, legendY + 22);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#333';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('観測された軌道（目標）', legendX + 62, legendY + 26);
+
+    // sample solid line for reconstruction
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(legendX + 12, legendY + 46);
+    ctx.lineTo(legendX + 52, legendY + 46);
+    ctx.stroke();
+    ctx.fillStyle = '#333';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(`周転円 ${N} 個で再現した軌跡`, legendX + 62, legendY + 50);
+  }
+
+  function epiAnimate() {
+    if (!epiPaused) epiT += 0.012;
+    drawEpicycle();
+    epiAnimId = requestAnimationFrame(epiAnimate);
+  }
+
+  document.getElementById('rangeEpi').addEventListener('input', () => { epiTrail = []; });
+  document.getElementById('epiPause').addEventListener('click', e => {
+    epiPaused = !epiPaused;
+    e.target.textContent = epiPaused ? '再開' : '一時停止';
+  });
+  document.getElementById('epiReset').addEventListener('click', () => { epiT = 0; epiTrail = []; });
+
+  // ----------------------------------------------------------------
+  // Part 4 (extra A): Unit circle ↔ sine / cosine projections
+  // ----------------------------------------------------------------
+  let unitT = 0;
+  let unitPaused = false;
+  let unitAnimId = null;
+
+  function drawUnitCircle() {
+    const canvas = document.getElementById('canvasUnitCircle');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = 170, cy = 180, R = 110;
+    const r2 = 22, r3 = 12;
+    const w2 = 3, w3 = 5;
+
+    const epi1On = document.getElementById('unitEpi1').checked;
+    const epi2On = document.getElementById('unitEpi2').checked;
+
+    const sinX0 = 320, sinX1 = w - 30;
+    const sinYC = cy;
+    const cosX = cx;
+    const cosY0 = 350, cosY1 = h - 30;
+    const tWin = 6 * Math.PI;
+    const t = unitT;
+
+    // helpers: tip x/y in canvas-units (relative to circle center)
+    function tipDx(tt) {
+      let v = R * Math.cos(tt);
+      if (epi1On) v += r2 * Math.cos(w2 * tt);
+      if (epi2On) v += r3 * Math.cos(w3 * tt);
+      return v;
+    }
+    function tipDy(tt) {
+      // standard math: y = sin → canvas: y goes down, but we use "sinYC - value" so positive is up
+      let v = R * Math.sin(tt);
+      if (epi1On) v += r2 * Math.sin(w2 * tt);
+      if (epi2On) v += r3 * Math.sin(w3 * tt);
+      return v;
+    }
+
+    // axes through circle
+    ctx.strokeStyle = '#e2e2e2';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - R - 35, cy); ctx.lineTo(cx + R + 35, cy);
+    ctx.moveTo(cx, cy - R - 35); ctx.lineTo(cx, cy + R + 35);
+    ctx.stroke();
+    ctx.fillStyle = '#888';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('x', cx + R + 28, cy - 4);
+    ctx.fillText('y', cx + 6, cy - R - 28);
+
+    // main circle outline
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // main arm endpoint
+    const mEndX = cx + R * Math.cos(t);
+    const mEndY = cy - R * Math.sin(t);
+
+    // main arm
+    ctx.strokeStyle = '#444';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy); ctx.lineTo(mEndX, mEndY);
+    ctx.stroke();
+
+    // joint dot
+    ctx.fillStyle = epi1On ? '#888' : '#1a1a1a';
+    ctx.beginPath();
+    ctx.arc(mEndX, mEndY, epi1On ? 3.5 : 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // current tip start: same as main end
+    let tipX = mEndX, tipY = mEndY;
+
+    // epicycle 1
+    let e1EndX = mEndX, e1EndY = mEndY;
+    if (epi1On) {
+      ctx.strokeStyle = 'rgba(122,79,156,0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(mEndX, mEndY, r2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      e1EndX = mEndX + r2 * Math.cos(w2 * t);
+      e1EndY = mEndY - r2 * Math.sin(w2 * t);
+
+      ctx.strokeStyle = '#7a4f9c';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(mEndX, mEndY); ctx.lineTo(e1EndX, e1EndY);
+      ctx.stroke();
+
+      ctx.fillStyle = epi2On ? '#7a4f9c' : '#7a4f9c';
+      ctx.beginPath();
+      ctx.arc(e1EndX, e1EndY, epi2On ? 3 : 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      tipX = e1EndX; tipY = e1EndY;
+    }
+
+    // epicycle 2
+    if (epi2On) {
+      ctx.strokeStyle = 'rgba(13,142,142,0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(e1EndX, e1EndY, r3, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const e2EndX = e1EndX + r3 * Math.cos(w3 * t);
+      const e2EndY = e1EndY - r3 * Math.sin(w3 * t);
+
+      ctx.strokeStyle = '#0d8e8e';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(e1EndX, e1EndY); ctx.lineTo(e2EndX, e2EndY);
+      ctx.stroke();
+
+      tipX = e2EndX; tipY = e2EndY;
+    }
+
+    // y projection (dashed line + bold segment on y-axis)
+    ctx.strokeStyle = '#2c5d8f';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY); ctx.lineTo(cx, tipY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy); ctx.lineTo(cx, tipY);
+    ctx.stroke();
+
+    // x projection
+    ctx.strokeStyle = '#b45309';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY); ctx.lineTo(tipX, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy); ctx.lineTo(tipX, cy);
+    ctx.stroke();
+
+    // tip
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#444';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('P(t)', tipX + 8, tipY - 8);
+
+    // === sin plot ===
+    ctx.strokeStyle = '#e2e2e2';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(sinX0, sinYC); ctx.lineTo(sinX1, sinYC);
+    ctx.stroke();
+    ctx.strokeStyle = '#bbb';
+    ctx.beginPath();
+    ctx.moveTo(sinX0, sinYC - R - 35); ctx.lineTo(sinX0, sinYC + R + 35);
+    ctx.stroke();
+
+    const samples = 500;
+    ctx.strokeStyle = '#2c5d8f';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= samples; i++) {
+      const frac = i / samples;
+      const x = sinX0 + frac * (sinX1 - sinX0);
+      const tau = frac * tWin;
+      const value = tipDy(t - tau);
+      const y = sinYC - value;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // dashed connector
+    ctx.strokeStyle = 'rgba(44,93,143,0.45)';
+    ctx.setLineDash([3, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, tipY); ctx.lineTo(sinX0, tipY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#2c5d8f';
+    ctx.beginPath();
+    ctx.arc(sinX0, tipY, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // sin label (dynamic)
+    let sinLabel = 'y(t) = sin(ωt)';
+    if (epi1On && !epi2On) sinLabel = 'y(t) = sin(ωt) + 0.2·sin(3ωt)';
+    else if (!epi1On && epi2On) sinLabel = 'y(t) = sin(ωt) + 0.11·sin(5ωt)';
+    else if (epi1On && epi2On) sinLabel = 'y(t) = sin(ωt) + 0.2·sin(3ωt) + 0.11·sin(5ωt)';
+    ctx.fillStyle = '#2c5d8f';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(sinLabel, sinX0 + 14, sinYC - R - 18);
+
+    ctx.fillStyle = '#888';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('t →', sinX1 - 22, sinYC + R + 28);
+
+    // === cos plot (vertical, time going down) ===
+    ctx.strokeStyle = '#e2e2e2';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cosX, cosY0); ctx.lineTo(cosX, cosY1);
+    ctx.stroke();
+    ctx.strokeStyle = '#bbb';
+    ctx.beginPath();
+    ctx.moveTo(cosX - R - 30, cosY0); ctx.lineTo(cosX + R + 30, cosY0);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= samples; i++) {
+      const frac = i / samples;
+      const y = cosY0 + frac * (cosY1 - cosY0);
+      const tau = frac * tWin;
+      const value = tipDx(t - tau);
+      const x = cosX + value;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(180,83,9,0.45)';
+    ctx.setLineDash([3, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(tipX, cy); ctx.lineTo(tipX, cosY0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#b45309';
+    ctx.beginPath();
+    ctx.arc(tipX, cosY0, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    let cosLabel = 'x(t) = cos(ωt)';
+    if (epi1On && !epi2On) cosLabel = 'x(t) = cos(ωt) + 0.2·cos(3ωt)';
+    else if (!epi1On && epi2On) cosLabel = 'x(t) = cos(ωt) + 0.11·cos(5ωt)';
+    else if (epi1On && epi2On) cosLabel = 'x(t) = cos(ωt) + 0.2·cos(3ωt) + 0.11·cos(5ωt)';
+    ctx.fillStyle = '#b45309';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(cosLabel, cosX + R + 36, cosY0 - 6);
+
+    ctx.save();
+    ctx.fillStyle = '#888';
+    ctx.font = '11px sans-serif';
+    ctx.translate(cosX - R - 36, cosY1 - 4);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('t →', 0, 0);
+    ctx.restore();
+  }
+
+  function unitAnimate() {
+    if (!unitPaused) unitT += 0.018;
+    drawUnitCircle();
+    unitAnimId = requestAnimationFrame(unitAnimate);
+  }
+
+  document.getElementById('unitPause').addEventListener('click', e => {
+    unitPaused = !unitPaused;
+    e.target.textContent = unitPaused ? '再開' : '一時停止';
+  });
+  document.getElementById('unitReset').addEventListener('click', () => {
+    unitT = 0;
+  });
+
+  // ----------------------------------------------------------------
+  // Part 4 (extra B): Elliptical orbit of Earth around Sun
+  // ----------------------------------------------------------------
+  let earthM = 0;
+  let earthPaused = false;
+  let earthAnimId = null;
+  let earthTrail = [];
+
+  function solveKepler(M, e) {
+    let E = M;
+    for (let i = 0; i < 10; i++) {
+      const delta = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      E = E - delta;
+      if (Math.abs(delta) < 1e-9) break;
+    }
+    return E;
+  }
+
+  function drawEarthOrbit() {
+    const canvas = document.getElementById('canvasEarthOrbit');
+    if (!canvas) return;
+    const { ctx, w, h } = setupHiDPICanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const a = Math.min(w * 0.36, 280);
+    const b = a * 0.86;
+    const e = Math.sqrt(1 - (b * b) / (a * a));
+    const c = a * e;
+
+    const sunX = cx + c;
+    const sunY = cy;
+    const otherFX = cx - c;
+    const otherFY = cy;
+
+    // Ellipse
+    ctx.strokeStyle = 'rgba(60,60,60,0.55)';
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, a, b, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // major axis (faint)
+    ctx.strokeStyle = '#ececec';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - a, cy); ctx.lineTo(cx + a, cy);
+    ctx.stroke();
+
+    // other focus marker
+    ctx.fillStyle = '#bbb';
+    ctx.beginPath();
+    ctx.arc(otherFX, otherFY, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#999';
+    ctx.font = '10px sans-serif';
+    ctx.fillText('もう一方の焦点', otherFX - 36, otherFY - 8);
+
+    // Sun glow
+    const sunR = 22;
+    const grd = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 2.8);
+    grd.addColorStop(0, 'rgba(255,210,80,0.75)');
+    grd.addColorStop(0.4, 'rgba(255,180,40,0.35)');
+    grd.addColorStop(1, 'rgba(255,180,40,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff7d6';
+    ctx.beginPath();
+    ctx.arc(sunX - 5, sunY - 5, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7a4a00';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('太陽（焦点）', sunX - 32, sunY + sunR + 20);
+
+    // Compute Earth position via Kepler
+    const Eang = solveKepler(earthM, e);
+    const ex = cx + a * Math.cos(Eang);
+    const ey = cy - b * Math.sin(Eang);
+
+    if (!earthPaused) {
+      earthTrail.push({ x: ex, y: ey });
+      if (earthTrail.length > 600) earthTrail.shift();
+    }
+
+    // Trail
+    ctx.strokeStyle = 'rgba(44,93,143,0.45)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    earthTrail.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+
+    // Sun-Earth distance line
+    ctx.strokeStyle = 'rgba(200,100,30,0.45)';
+    ctx.setLineDash([3, 3]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(sunX, sunY); ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Earth
+    const eR = 10;
+    const eGrd = ctx.createRadialGradient(ex, ey, 0, ex, ey, eR * 2);
+    eGrd.addColorStop(0, 'rgba(120,180,230,0.7)');
+    eGrd.addColorStop(1, 'rgba(120,180,230,0)');
+    ctx.fillStyle = eGrd;
+    ctx.beginPath();
+    ctx.arc(ex, ey, eR * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2c5d8f';
+    ctx.beginPath();
+    ctx.arc(ex, ey, eR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7eb3df';
+    ctx.beginPath();
+    ctx.arc(ex - 3, ey - 3, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1e3a5a';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('地球', ex + 14, ey - 10);
+
+    // Perihelion / Aphelion markers
+    ctx.fillStyle = '#666';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    // perihelion: closest to Sun = +a end (right side, near Sun)
+    ctx.fillStyle = '#b45309';
+    ctx.beginPath();
+    ctx.arc(cx + a, cy, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#b45309';
+    ctx.fillText('近日点（速い）', cx + a, cy + b + 24);
+    // aphelion
+    ctx.fillStyle = '#666';
+    ctx.beginPath();
+    ctx.arc(cx - a, cy, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillText('遠日点（遅い）', cx - a, cy + b + 24);
+    ctx.textAlign = 'start';
+
+    // legend / info
+    const dist = Math.hypot(ex - sunX, ey - sunY);
+    const distNorm = dist / a;
+    ctx.fillStyle = '#444';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(`離心率 ε ≈ ${e.toFixed(2)}（強調表示）`, 14, 22);
+    ctx.fillText(`太陽 ↔ 地球 距離 ≈ ${distNorm.toFixed(2)} a`, 14, 42);
+  }
+
+  function earthAnimate() {
+    if (!earthPaused) earthM += 0.012;
+    if (earthM > 2 * Math.PI * 50) earthM -= 2 * Math.PI * 50;
+    drawEarthOrbit();
+    earthAnimId = requestAnimationFrame(earthAnimate);
+  }
+
+  document.getElementById('earthPause').addEventListener('click', e => {
+    earthPaused = !earthPaused;
+    e.target.textContent = earthPaused ? '再開' : '一時停止';
+  });
+  document.getElementById('earthReset').addEventListener('click', () => {
+    earthM = 0;
+    earthTrail = [];
+  });
+
+  // ----------------------------------------------------------------
+  // Init
+  // ----------------------------------------------------------------
+  function drawAllStatic() {
+    redrawMixed();
+    drawSquareTarget();
+    drawSquareTime();
+    drawSquareSpec();
+    drawFTIntro();
+    drawDenoise();
+  }
+
+  window.addEventListener('load', () => {
+    drawAllStatic();
+    epiAnimate();
+    unitAnimate();
+    earthAnimate();
+  });
+  window.addEventListener('resize', drawAllStatic);
+})();
+</script>
+
+</body>
+</html>
